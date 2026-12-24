@@ -2,6 +2,7 @@
   "name": "d1-refresh-tokens",
   "version": "1.0.0",
   "description": "Sessions on Cloudflare D1: rotating refresh tokens with reuse detection",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
