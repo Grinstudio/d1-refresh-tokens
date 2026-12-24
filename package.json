@@ -1,0 +1,19 @@
+{
+  "name": "d1-refresh-tokens",
+  "version": "1.0.0",
+  "description": "Sessions on Cloudflare D1: rotating refresh tokens with reuse detection",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "check": "npm run typecheck && npm test",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "miniflare": "5.20261001.0-alpha",
+    "typescript": "^5.9.3",
+    "vitest": "5.0.3"
+  }
+}
