@@ -3,6 +3,16 @@
 Sessions for a Cloudflare Worker with D1: 15-minute access tokens, 30-day refresh tokens that change
 on every use, and detection of a stolen one. TypeScript, no runtime dependencies.
 
+## In plain words
+
+When you sign in to an app, it keeps a long-lived key so that you do not type your password every day.
+If someone copies that key, they can use your account for weeks. Here every key works once and is
+replaced at each use. If an old key shows up again, somebody may have a copy, so the session is
+closed and the copy is worthless.
+
+Useful for any web or mobile product with accounts that runs on Cloudflare Workers and does not want a
+separate session service.
+
 ## The problem
 
 A refresh token lives long, so a stolen one is worth a lot. The usual answer is rotation: every refresh
@@ -38,6 +48,24 @@ sequenceDiagram
 
 The code is in [`src/sessions.ts`](src/sessions.ts), the tables are in
 [`migrations/0001_sessions.sql`](migrations/0001_sessions.sql).
+
+## Why it is built this way
+
+- **The database decides the race, not the code.** The obvious version reads the token, checks it and then
+  writes. Between those steps a second request gets in. Here the check and the write are one statement, so
+  there is no gap to protect and no lock to forget.
+- **One value does two jobs.** The successor's hash, written into the old token, links the two tokens and
+  also proves which request won. The next statements only look for that hash. No lock table is
+  needed.
+- **Used tokens are kept until they expire.** Deleting them would be simpler, but then a stolen token would
+  look like an unknown one, and the theft would pass unnoticed.
+- **Closing a session is one row.** Access tokens are checked against their family, so a sign-out works at
+  once and does not wait 15 minutes for them to expire.
+- **Cleaning up may fail.** Deleting expired rows happens after the new tokens are saved, and an error there
+  is ignored. Otherwise a small database fault would sign out an honest user.
+
+The price: every authenticated request reads the database. A self-contained token such as a JWT avoids
+that, but cannot be cancelled at once.
 
 ## Use
 
