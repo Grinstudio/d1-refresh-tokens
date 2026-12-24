@@ -59,7 +59,7 @@ npm ci
 npm run check
 ```
 
-20 tests and a type check. 16 run on Node's built-in SQLite. 4 run on the real local D1 engine
+21 tests and a type check. 17 run on Node's built-in SQLite. 4 run on the real local D1 engine
 (workerd through Miniflare), with eight simultaneous refreshes of one token among them.
 
 ## Limits

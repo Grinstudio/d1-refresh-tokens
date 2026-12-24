@@ -10,6 +10,8 @@ import type { D1Database, D1PreparedStatement, D1Result } from "../src/d1";
  */
 export class SqliteD1 implements D1Database {
   readonly sqlite = new DatabaseSync(":memory:");
+  /** When set, the next matching statement throws (a simulated D1 failure). */
+  failNext: RegExp | undefined;
 
   constructor() {
     this.sqlite.exec("PRAGMA foreign_keys = ON");
@@ -55,6 +57,10 @@ class Statement implements D1PreparedStatement {
   }
 
   execute<T>(): D1Result<T> {
+    if (this.db.failNext?.test(this.query)) {
+      this.db.failNext = undefined;
+      throw new Error("simulated D1 failure");
+    }
     const statement = this.db.sqlite.prepare(this.query);
     const params = this.params as (string | number | null)[];
     if (statement.columns().length > 0) {

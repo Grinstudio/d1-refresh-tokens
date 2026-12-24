@@ -63,6 +63,13 @@ describe("rotation and sign-out", () => {
     expect(await auth(next)).toBe(first.account_id);
   });
 
+  it("hands out the new tokens even when the cleanup after the rotation fails", async () => {
+    db.failNext = /^DELETE FROM access_tokens/;
+    const next = await sessions.refresh(first.refresh_token);
+    expect(db.failNext).toBeUndefined();
+    expect(await auth(next)).toBe(first.account_id);
+  });
+
   it("treats reuse of a rotated refresh token as theft and signs that device out", async () => {
     const otherDevice = await sessions.login("subject-a");
     const next = await sessions.refresh(first.refresh_token);

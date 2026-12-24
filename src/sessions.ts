@@ -106,7 +106,9 @@ export class Sessions {
       await this.revokeFamilyOf(oldHash, now, "refresh_refused");
       throw new AuthError("authentication_failed");
     }
-    await this.db.batch(this.cleanup(accountId, now));
+    // The rotation is committed. If this housekeeping failed the call, the client would never get its new
+    // tokens, and its retry with the old one would look like theft. The next sign-in or refresh cleans up.
+    await this.db.batch(this.cleanup(accountId, now)).catch(() => undefined);
     return pair.tokens(accountId);
   }
 
